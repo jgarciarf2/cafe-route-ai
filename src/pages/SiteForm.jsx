@@ -7,7 +7,6 @@ function SiteForm() {
 
   return (
     <div className="form-container">
-      <button className="btn ghost" onClick={() => navigate(-1)}>← Volver</button>
       <h2>{isEdit ? 'Editar Sitio' : 'Crear Nuevo Sitio Turístico'}</h2>
       <form className="dashboard-form" onSubmit={(e) => e.preventDefault()}>
         <div className="form-group">
@@ -27,11 +26,20 @@ function SiteForm() {
           <label>Descripción para la IA</label>
           <textarea placeholder="Describe la experiencia..."></textarea>
         </div>
-        <button className="btn" onClick={() => navigate('/dashboard/owner')}>
-          {isEdit ? 'Guardar Cambios' : 'Publicar Sitio'}
-        </button>
+        <div className="form-actions">
+          <button type="submit" className="btn primary">
+            {isEdit ? 'Guardar Cambios' : 'Publicar Sitio'}
+          </button>
+
+          <button
+            type="button"
+            className="btn secondary"
+            onClick={() => navigate('/dashboard/owner')}
+          >
+            Cancelar
+          </button>
+        </div>
       </form>
-      <button onClick={() => navigate('/dashboard/owner')}>Cancelar</button>
     </div>
   );
 }

@@ -1,28 +1,29 @@
+import { useNavigate } from 'react-router-dom';
+
 const adminHighlights = [
   {
-    id: 'quality',
-    title: 'Calidad de Publicaciones',
-    description: 'Revisa la calidad de contenido para mantener una oferta confiable.',
-    image:
-      'https://images.pexels.com/photos/3184328/pexels-photo-3184328.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    id: 'users',
+    title: 'Gestión de Usuarios',
+    description: 'Administra usuarios, roles y accesos dentro de la plataforma.',
+    image: 'https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg',
   },
   {
-    id: 'growth',
-    title: 'Crecimiento Regional',
-    description: 'Monitorea reservas y actividad para medir impacto en operadores locales.',
-    image:
-      'https://images.pexels.com/photos/7947638/pexels-photo-7947638.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    id: 'sites',
+    title: 'Revisión de Sitios',
+    description: 'Aprueba, edita o elimina sitios turísticos publicados.',
+    image: 'https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg',
   },
   {
-    id: 'territory',
-    title: 'Cobertura en Caldas',
-    description: 'Identifica municipios con mayor dinamica turistica y oportunidades.',
-    image:
-      'https://images.pexels.com/photos/6804585/pexels-photo-6804585.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    id: 'reports',
+    title: 'Reportes y Estadísticas',
+    description: 'Visualiza métricas de uso, reservas y crecimiento.',
+    image: 'https://images.pexels.com/photos/669615/pexels-photo-669615.jpeg',
   },
 ]
 
 function AdminDashboard() {
+  const navigate = useNavigate();
+  
   return (
     <section className="dashboard">
       <article
@@ -42,7 +43,11 @@ function AdminDashboard() {
 
       <div className="dashboard-cards-grid">
         {adminHighlights.map((item) => (
-          <article key={item.id} className="feature-card">
+          <article
+            key={item.id}
+            className="feature-card clickable"
+            onClick={() => navigate(`/admin/${item.id}`)}
+          >
             <img src={item.image} alt={item.title} loading="lazy" />
             <div className="feature-card-body">
               <h3>{item.title}</h3>

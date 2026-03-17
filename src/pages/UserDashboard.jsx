@@ -108,15 +108,15 @@ function UserDashboard() {
       <h2 className="section-title">Recomendaciones para ti</h2>
       <div className="dashboard-cards-grid">
         {userHighlights.map((item) => (
-          <article key={item.id} className="feature-card">
+          <article
+            key={item.id}
+            className="feature-card clickable"
+            onClick={() => navigate(`/admin/${item.id}`)}
+          >
             <img src={item.image} alt={item.title} loading="lazy" />
             <div className="feature-card-body">
               <h3>{item.title}</h3>
               <p>{item.description}</p>
-
-              <button className="btn ghost">
-                Ver más
-              </button>
             </div>
           </article>
         ))}
