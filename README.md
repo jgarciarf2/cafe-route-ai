@@ -1,16 +1,105 @@
-# React + Vite
+# Cafe Route AI - Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicacion web para turismo en Caldas que conecta viajeros con fincas, reservas
+naturales, rutas por carretera y experiencias del Paisaje Cultural Cafetero.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React + Vite
+- React Router DOM
+- Zustand
+- Axios
+- React Leaflet + Leaflet
 
-## React Compiler
+## Roles soportados
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- `user`: explora experiencias de Caldas y rutas recomendadas.
+- `admin`: modera contenido y supervisa impacto territorial.
+- `owner`: publica y gestiona oferta de micro-operadores turisticos.
 
-## Expanding the ESLint configuration
+## Rutas principales
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `/`: home con sliders de sitios y mapa de rutas.
+- `/login`: inicio de sesion.
+- `/dashboard/user`: dashboard de usuario.
+- `/dashboard/admin`: dashboard de administrador.
+- `/dashboard/owner`: dashboard de owner.
+- `/unauthorized`: acceso denegado.
+
+## Estructura limpia del proyecto
+
+```text
+src/
+	api/
+	components/
+	data/
+	pages/
+	stores/
+	App.jsx
+	index.css
+	main.jsx
+docs/
+	API_CONTRACT.md
+	FRONTEND_ARCHITECTURE.md
+```
+
+## Inicio rapido
+
+1. Instalar dependencias:
+
+```bash
+npm install
+```
+
+2. Configurar entorno:
+
+```bash
+cp .env.example .env
+```
+
+Si no creas `.env`, se usa por defecto `http://localhost:4000/api`.
+
+3. Ejecutar en desarrollo:
+
+```bash
+npm run dev
+```
+
+4. Build de produccion:
+
+```bash
+npm run build
+```
+
+## Variables de entorno
+
+`VITE_API_URL`: URL base del backend.
+
+Ejemplo:
+
+```bash
+VITE_API_URL=http://localhost:4000/api
+```
+
+## Login demo (sin backend)
+
+Mientras conectan backend real, puedes usar:
+
+- `usuario@demo.com`
+- `admin@demo.com`
+- `owner@demo.com`
+
+Contrasena demo:
+
+- `123456`
+
+## Documentacion tecnica
+
+- Arquitectura: `docs/FRONTEND_ARCHITECTURE.md`
+- Contrato API: `docs/API_CONTRACT.md`
+
+## Proximos pasos sugeridos
+
+- Integrar endpoints reales de reservas/sitios por owner.
+- Conectar recomendaciones IA personalizadas por usuario.
+- Agregar pruebas de login, guards de rol y servicios API.

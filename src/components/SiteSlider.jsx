@@ -1,0 +1,42 @@
+function SiteSlider({ title, sites }) {
+  const handleImageError = (event, seed) => {
+    event.currentTarget.onerror = null
+    event.currentTarget.src = `https://picsum.photos/seed/${seed}/900/600`
+  }
+
+  return (
+    <section className="section">
+      <div className="section-head">
+        <h2>{title}</h2>
+        <p>Oferta publicada por micro-empresarios turisticos de Caldas.</p>
+      </div>
+
+      <div className="slider" role="list">
+        {sites.map((site) => (
+          <article key={site.id} className="site-card site-card-visual" role="listitem">
+            <div className="site-media">
+              <img
+                src={site.image}
+                alt={site.name}
+                loading="lazy"
+                onError={(event) => handleImageError(event, site.id)}
+              />
+              <span className="site-badge">Destacado</span>
+            </div>
+            <div className="site-info">
+              <span className="chip">{site.category}</span>
+              <h3>{site.name}</h3>
+              <p>{site.description}</p>
+              <div className="site-meta">
+                <strong>{site.city}</strong>
+                <span className="site-rating">{site.rating} / 5</span>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export default SiteSlider
