@@ -91,6 +91,58 @@ VITE_API_URL=http://localhost:4000/api
 Las coordenadas deben pertenecer a puntos dentro de Caldas y representar
 waypoints para ruteo vial (no lineas rectas).
 
+## 4) Transcripcion de audio a texto
+
+`POST /ai/transcribe`
+
+### Request
+
+`multipart/form-data`
+
+- `audio`: archivo de audio (webm, wav, mp3)
+
+### Response esperada
+
+```json
+{
+  "text": "Quiero una ruta de cafe con avistamiento de aves para este fin de semana"
+}
+```
+
+## 5) Plan de ruta a partir de prompt
+
+`POST /routes/plan`
+
+### Request
+
+```json
+{
+  "transcript": "Quiero una ruta de cafe con avistamiento de aves para este fin de semana",
+  "prompt": "Eres un asistente de turismo en Caldas..."
+}
+```
+
+### Response esperada
+
+```json
+{
+  "summary": "Plan sugerido para dos dias con enfoque cafe y naturaleza.",
+  "routes": [
+    {
+      "id": "route-1",
+      "name": "Ruta Cafetera Clasica",
+      "difficulty": "Media",
+      "estimatedHours": 6,
+      "stops": ["Manizales", "Villamaria", "Finca Cafetera"],
+      "coordinates": [
+        [5.0689, -75.5174],
+        [5.0129, -75.5003]
+      ]
+    }
+  ]
+}
+```
+
 ## Encabezados esperados
 
 Para rutas privadas, enviar:

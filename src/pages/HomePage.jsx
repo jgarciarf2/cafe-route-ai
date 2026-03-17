@@ -25,7 +25,13 @@ function HomePage() {
       return sites
     }
 
-    return sites.filter((site) => site.tags?.includes(activeCategory))
+    const selected = activeCategory.toLowerCase()
+    return sites.filter((site) => {
+      const type = site.type?.toLowerCase()
+      const category = site.category?.toLowerCase()
+      const tags = site.tags?.map((tag) => tag.toLowerCase()) || []
+      return type === selected || category === selected || tags.includes(selected)
+    })
   }, [activeCategory, sites])
 
   return (

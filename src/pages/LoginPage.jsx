@@ -29,7 +29,7 @@ function LoginPage() {
     const user = await login(form)
 
     if (user) {
-      navigate(dashboardPathByRole[user.role])
+      navigate(dashboardPathByRole[user.role] || '/dashboard/user')
     }
   }
 

@@ -57,7 +57,7 @@ npm install
 cp .env.example .env
 ```
 
-Si no creas `.env`, se usa por defecto `http://localhost:4000/api`.
+Si no creas `.env`, se usa por defecto `http://localhost:3000/api`.
 
 3. Ejecutar en desarrollo:
 
@@ -78,7 +78,7 @@ npm run build
 Ejemplo:
 
 ```bash
-VITE_API_URL=http://localhost:4000/api
+VITE_API_URL=http://localhost:3000/api
 ```
 
 ## Login demo (sin backend)

@@ -10,6 +10,8 @@ import UnauthorizedPage from './pages/UnauthorizedPage'
 import UserDashboard from './pages/UserDashboard'
 import ProfilePage from './pages/ProfilePage'
 import SiteForm from './pages/SiteForm'
+import ExplorePage from './pages/ExplorePage'
+import ReservationPage from './pages/ReservationPage'
 
 function App() {
   return (
@@ -26,6 +28,8 @@ function App() {
 
           <Route element={<ProtectedRoute allowedRoles={['user']} />}>
             <Route path="/dashboard/user" element={<UserDashboard />} />
+            <Route path="/explore" element={<ExplorePage />} />
+            <Route path="/reserve/:placeId" element={<ReservationPage />} />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={['admin']} />}>

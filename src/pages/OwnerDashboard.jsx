@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuthStore } from '../stores/authStore';
 import { useNavigate } from 'react-router-dom';
+import { deletePlace, getPlaces } from '../api/sitesApi';
 
 const ownerHighlights = [
   {
@@ -17,14 +18,61 @@ const ownerHighlights = [
   }
 ];
 
-const myProperties = [
-  { id: 1, name: 'Finca La Elvira', category: 'Cata de Café', status: 'Publicado' },
-  { id: 2, name: 'Reserva Aves del Ruiz', category: 'Avistamiento de Aves', status: 'Pendiente' }
-];
-
 function OwnerDashboard() {
   const user = useAuthStore((state) => state.user);
   const navigate = useNavigate();
+  const [myProperties, setMyProperties] = useState([]);
+  const [loadingPlaces, setLoadingPlaces] = useState(true);
+  const [placesError, setPlacesError] = useState('');
+
+  useEffect(() => {
+    const loadPlaces = async () => {
+      try {
+        setLoadingPlaces(true);
+        setPlacesError('');
+        const places = await getPlaces();
+        const normalized = Array.isArray(places) ? places : places?.data || [];
+
+        setMyProperties(
+          normalized.map((place) => ({
+            id: place._id || place.id,
+            name: place.name,
+            category: place.type || place.category || 'Sin categoria',
+            status: place.status || 'Publicado',
+          })),
+        );
+      } catch (error) {
+        setPlacesError(
+          error?.response?.data?.message ||
+            error?.message ||
+            'No fue posible cargar tus lugares.',
+        );
+      } finally {
+        setLoadingPlaces(false);
+      }
+    };
+
+    loadPlaces();
+  }, []);
+
+  const handleDelete = async (placeId) => {
+    const shouldDelete = window.confirm('Quieres eliminar este lugar?');
+
+    if (!shouldDelete) {
+      return;
+    }
+
+    try {
+      await deletePlace(placeId);
+      setMyProperties((prev) => prev.filter((item) => item.id !== placeId));
+    } catch (error) {
+      setPlacesError(
+        error?.response?.data?.message ||
+          error?.message ||
+          'No fue posible eliminar este lugar.',
+      );
+    }
+  };
 
   return (
     <section className="dashboard">
@@ -42,6 +90,8 @@ function OwnerDashboard() {
       </div>
 
       <h2 className="section-title">Mis Propiedades en Caldas</h2>
+        {placesError ? <p className="error-text">{placesError}</p> : null}
+        {loadingPlaces ? <p>Cargando lugares...</p> : null}
         <div className="dashboard-cards-grid">
           {myProperties.map((site) => (
             <article key={site.id} className="feature-card site-manage-card">
@@ -49,12 +99,20 @@ function OwnerDashboard() {
                 <span className="chip">{site.category}</span>
                 <h3>{site.name}</h3>
                 <p>Estado: <strong>{site.status}</strong></p>
-                <button
-                  className="btn ghost"
-                  onClick={() => navigate(`/dashboard/owner/edit-site/${site.id}`)}
-                >
-                  Editar Información
-                </button>
+                <div className="site-manage-actions">
+                  <button
+                    className="btn ghost"
+                    onClick={() => navigate(`/dashboard/owner/edit-site/${site.id}`)}
+                  >
+                    Editar
+                  </button>
+                  <button
+                    className="btn ghost"
+                    onClick={() => handleDelete(site.id)}
+                  >
+                    Eliminar
+                  </button>
+                </div>
               </div>
             </article>
           ))}

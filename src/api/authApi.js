@@ -1,11 +1,4 @@
-import { demoUsers } from '../data/mockData'
 import { request } from './httpClient'
-
-const roleByEmail = {
-    'usuario@demo.com': 'user',
-    'admin@demo.com': 'admin',
-    'owner@demo.com': 'owner',
-}
 
 export const loginRequest = async ({ email, password }) => {
     try {
@@ -14,22 +7,27 @@ export const loginRequest = async ({ email, password }) => {
             url: '/auth/login',
             data: { email, password },
         })
-    } catch {
-        if (password !== '123456') {
-            throw new Error('Credenciales invalidas. Usa 123456 para la demo.')
-        }
+    } catch (error) {
+        throw new Error(
+            error?.response?.data?.message ||
+            error?.message ||
+            'No fue posible iniciar sesion.',
+        )
+    }
+}
 
-        const role = roleByEmail[email]
-
-        if (!role) {
-            throw new Error('Correo no registrado en demo.')
-        }
-
-        const user = Object.values(demoUsers).find((item) => item.role === role)
-
-        return {
-            token: user.token,
-            user,
-        }
+export const registerRequest = async ({ name, email, password, role = 'user' }) => {
+    try {
+        return await request({
+            method: 'POST',
+            url: '/auth/register',
+            data: { name, email, password, role },
+        })
+    } catch (error) {
+        throw new Error(
+            error?.response?.data?.message ||
+            error?.message ||
+            'No fue posible registrar el usuario.',
+        )
     }
 }
