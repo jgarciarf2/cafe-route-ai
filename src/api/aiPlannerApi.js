@@ -86,6 +86,11 @@ export const buildVoicePrompt = (transcript, userName = 'Viajero') => {
 
 export const generateRouteFromLocation = async ({ lat, lon }) => {
     try {
+        console.info('[AI ROUTE][CALL]', {
+            endpoint: '/ai/generate-route',
+            payload: { lat, lon },
+        })
+
         const response = await request({
             method: 'POST',
             url: '/ai/generate-route',
@@ -93,8 +98,32 @@ export const generateRouteFromLocation = async ({ lat, lon }) => {
             timeout: 30000,
         })
 
+        console.info('[AI ROUTE][SUCCESS]', {
+            hasNombreRuta: Boolean(response?.nombre_ruta || response?.data?.nombre_ruta),
+            itineraryLength: response?.itinerario?.length || response?.data?.itinerario?.length || 0,
+        })
+
         return response?.data || response
     } catch (error) {
+        const status = error?.response?.status
+        const requestUrl = `${error?.config?.baseURL || ''}${error?.config?.url || '/ai/generate-route'}`
+
+        console.error('[AI ROUTE][ERROR]', {
+            endpoint: '/ai/generate-route',
+            requestUrl,
+            status: error?.response?.status,
+            statusText: error?.response?.statusText,
+            backendMessage: error?.response?.data?.message,
+            backendBody: error?.response?.data,
+            axiosMessage: error?.message,
+        })
+
+        if (status === 404) {
+            throw new Error(
+                `404 en POST ${requestUrl}. Verifica que el backend tenga registrada exactamente la ruta /api/ai/generate-route y que se este ejecutando en el mismo puerto.`,
+            )
+        }
+
         throw new Error(
             error?.response?.data?.message ||
             error?.message ||

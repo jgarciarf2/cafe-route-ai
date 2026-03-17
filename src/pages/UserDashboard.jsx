@@ -184,6 +184,50 @@ function UserDashboard() {
     }
   }
 
+  const getCurrentPosition = (options) =>
+    new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, options)
+    })
+
+  const getCurrentPositionWithFallback = async () => {
+    try {
+      return await getCurrentPosition({
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 0,
+      })
+    } catch (error) {
+      const isRecoverable =
+        error?.code === error?.POSITION_UNAVAILABLE || error?.code === error?.TIMEOUT
+
+      if (!isRecoverable) {
+        throw error
+      }
+
+      return getCurrentPosition({
+        enableHighAccuracy: false,
+        timeout: 25000,
+        maximumAge: 120000,
+      })
+    }
+  }
+
+  const getGeoErrorMessage = (error, context) => {
+    if (error?.code === error?.PERMISSION_DENIED) {
+      return `No se pudo acceder a tu ubicacion para ${context}. Verifica el permiso de ubicacion del navegador para localhost.`
+    }
+
+    if (error?.code === error?.TIMEOUT) {
+      return `No se pudo obtener tu ubicacion a tiempo para ${context}. Intenta de nuevo en un lugar con mejor senal GPS.`
+    }
+
+    if (error?.code === error?.POSITION_UNAVAILABLE) {
+      return `Tu ubicacion no esta disponible en este momento para ${context}. Activa ubicacion precisa o intenta nuevamente.`
+    }
+
+    return `No se pudo obtener tu ubicacion para ${context}.`
+  }
+
   const handleLoadByType = async () => {
     setDiscoveryError('')
 
@@ -211,28 +255,22 @@ function UserDashboard() {
     setDiscoveryError('')
     setIsLoadingNearby(true)
 
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          const { latitude, longitude } = position.coords
-          const response = await getNearbyPlaces({ lat: latitude, lon: longitude })
-          setNearbyPlaces(normalizePlaces(response))
-        } catch (error) {
-          setDiscoveryError(
-            error?.response?.data?.message ||
-              error?.message ||
-              'No se pudieron cargar lugares cercanos.',
-          )
-        } finally {
-          setIsLoadingNearby(false)
-        }
-      },
-      () => {
-        setDiscoveryError('Necesitamos permiso de ubicacion para mostrar lugares cercanos.')
-        setIsLoadingNearby(false)
-      },
-      { enableHighAccuracy: true, timeout: 15000 },
-    )
+    try {
+      const position = await getCurrentPositionWithFallback()
+      const { latitude, longitude } = position.coords
+      const response = await getNearbyPlaces({ lat: latitude, lon: longitude })
+      setNearbyPlaces(normalizePlaces(response))
+    } catch (error) {
+      const geoMessage = getGeoErrorMessage(error, 'mostrar lugares cercanos')
+      setDiscoveryError(
+        error?.response?.data?.message ||
+          error?.message ||
+          geoMessage ||
+          'No se pudieron cargar lugares cercanos.',
+      )
+    } finally {
+      setIsLoadingNearby(false)
+    }
   }
 
   const handleLoadRecommended = async () => {
@@ -295,43 +333,37 @@ function UserDashboard() {
     setDiscoveryError('')
     setIsGeneratingMapRoute(true)
 
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          const { latitude, longitude } = position.coords
-          const [routeResponse, placesResponse] = await Promise.all([
-            generateRouteFromLocation({ lat: latitude, lon: longitude }),
-            getPlaces(),
-          ])
+    try {
+      const position = await getCurrentPositionWithFallback()
+      const { latitude, longitude } = position.coords
+      const [routeResponse, placesResponse] = await Promise.all([
+        generateRouteFromLocation({ lat: latitude, lon: longitude }),
+        getPlaces(),
+      ])
 
-          const places = normalizePlaces(placesResponse)
-          const routePayload = buildRouteMapPayload(routeResponse, places)
+      const places = normalizePlaces(placesResponse)
+      const routePayload = buildRouteMapPayload(routeResponse, places)
 
-          if (!routePayload) {
-            setDiscoveryError(
-              'La IA genero el itinerario, pero faltan coordenadas validas para pintar la ruta.',
-            )
-            setRouteMapData(null)
-            return
-          }
+      if (!routePayload) {
+        setDiscoveryError(
+          'La IA genero el itinerario, pero faltan coordenadas validas para pintar la ruta.',
+        )
+        setRouteMapData(null)
+        return
+      }
 
-          setRouteMapData(routePayload)
-        } catch (error) {
-          setDiscoveryError(
-            error?.response?.data?.message ||
-              error?.message ||
-              'No fue posible generar la ruta de IA en el mapa.',
-          )
-        } finally {
-          setIsGeneratingMapRoute(false)
-        }
-      },
-      () => {
-        setDiscoveryError('Necesitamos permiso de ubicacion para generar la ruta IA en mapa.')
-        setIsGeneratingMapRoute(false)
-      },
-      { enableHighAccuracy: true, timeout: 15000 },
-    )
+      setRouteMapData(routePayload)
+    } catch (error) {
+      const geoMessage = getGeoErrorMessage(error, 'generar la ruta IA en mapa')
+      setDiscoveryError(
+        error?.response?.data?.message ||
+          error?.message ||
+          geoMessage ||
+          'No fue posible generar la ruta de IA en el mapa.',
+      )
+    } finally {
+      setIsGeneratingMapRoute(false)
+    }
   }
 
   useEffect(() => {
