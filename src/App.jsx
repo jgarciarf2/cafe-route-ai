@@ -8,6 +8,8 @@ import NotFoundPage from './pages/NotFoundPage'
 import OwnerDashboard from './pages/OwnerDashboard'
 import UnauthorizedPage from './pages/UnauthorizedPage'
 import UserDashboard from './pages/UserDashboard'
+import ProfilePage from './pages/ProfilePage'
+import SiteForm from './pages/SiteForm'
 
 function App() {
   return (
@@ -17,6 +19,10 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/unauthorized" element={<UnauthorizedPage />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="/profile" element={<ProfilePage />} />
+          </Route>
 
           <Route element={<ProtectedRoute allowedRoles={['user']} />}>
             <Route path="/dashboard/user" element={<UserDashboard />} />
@@ -28,6 +34,8 @@ function App() {
 
           <Route element={<ProtectedRoute allowedRoles={['owner']} />}>
             <Route path="/dashboard/owner" element={<OwnerDashboard />} />
+            <Route path="/dashboard/owner/create-site" element={<SiteForm />} />
+            <Route path="/dashboard/owner/edit-site/:id" element={<SiteForm />} />
           </Route>
 
           <Route path="/dashboard" element={<Navigate to="/login" replace />} />
